@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>My FC Login</title>
+  <style>
+    :root { color-scheme: light; --ink:#202124; --muted:#6b7280; --line:#e7e7eb; --bg:#f7f7f8; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif; color:var(--ink); background:var(--bg); }
+    main { width:min(100% - 32px, 480px); margin:0 auto; padding:42px 0 36px; }
+    header { margin-bottom:28px; }
+    .eyebrow { color:var(--muted); font-size:11px; letter-spacing:.14em; font-weight:700; }
+    h1 { font-size:29px; letter-spacing:-.04em; margin:8px 0 6px; }
+    .sub { color:var(--muted); font-size:14px; margin:0; }
+    h2 { font-size:15px; margin:26px 0 12px; }
+    .list { display:grid; gap:10px; }
+    .artist { display:flex; align-items:center; width:100%; padding:17px 16px; border:1px solid var(--line); border-radius:15px; background:white; color:var(--ink); text-align:left; font:inherit; cursor:pointer; }
+    .artist[aria-pressed="true"] { border-color:#242424; box-shadow:0 0 0 1px #242424 inset; }
+    .artist-name { font-weight:650; font-size:16px; }
+    .artist-note { display:block; color:var(--muted); font-size:12px; margin-top:4px; }
+    .check { margin-left:auto; color:#222; font-size:18px; opacity:0; }
+    .artist[aria-pressed="true"] .check { opacity:1; }
+    .primary { width:100%; margin-top:16px; padding:15px 16px; border:0; border-radius:13px; background:#202124; color:white; font-size:15px; font-weight:650; cursor:pointer; }
+    .secondary { width:100%; margin-top:10px; padding:13px 16px; border:1px solid var(--line); border-radius:13px; background:white; color:var(--ink); font-size:14px; cursor:pointer; }
+    .notice { margin-top:22px; padding:14px; border-radius:13px; background:#fff; border:1px solid var(--line); color:var(--muted); font-size:12px; line-height:1.7; }
+    .footer { margin-top:25px; text-align:center; color:#9aa0a6; font-size:11px; }
+    button:focus-visible { outline:3px solid #9bbcff; outline-offset:2px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="eyebrow">MY FANCLUB ACCOUNTS</div>
+      <h1>My FC Login</h1>
+      <p class="sub">ログインしたいアーティストを選んでください。</p>
+    </header>
+
+    <h2>アーティスト</h2>
+    <section class="list" id="artistList" aria-label="アーティスト一覧">
+      <button class="artist" type="button" data-artist="Snow Man" aria-pressed="true">
+        <span><span class="artist-name">Snow Man</span><span class="artist-note">ファンクラブ</span></span>
+        <span class="check" aria-hidden="true">✓</span>
+      </button>
+      <button class="artist" type="button" data-artist="Aぇ! group" aria-pressed="false">
+        <span><span class="artist-name">Aぇ! group</span><span class="artist-note">ファンクラブ</span></span>
+        <span class="check" aria-hidden="true">✓</span>
+      </button>
+    </section>
+
+    <button class="primary" id="openFc" type="button">ファミリークラブを開く</button>
+    <button class="secondary" id="addArtist" type="button">＋ アーティストを追加</button>
+
+    <aside class="notice">
+      <strong>ログイン情報について</strong><br>
+      このページには会員番号・パスワードを保存しません。ログイン画面では、iPhoneの「パスワード」自動入力から該当アカウントを選んでください。アーティストを選ぶ機能と、ログイン情報の自動入力は別の仕組みです。
+    </aside>
+    <div class="footer">My FC Login · personal shortcut</div>
+  </main>
+
+  <script>
+    const selectedKey = "my-fc-login-selected-artist";
+    let selected = localStorage.getItem(selectedKey) || "Snow Man";
+
+    function updateSelection() {
+      document.querySelectorAll("[data-artist]").forEach(button => {
+        button.setAttribute("aria-pressed", String(button.dataset.artist === selected));
+      });
+    }
+    document.getElementById("artistList").addEventListener("click", event => {
+      const button = event.target.closest("[data-artist]");
+      if (!button) return;
+      selected = button.dataset.artist;
+      localStorage.setItem(selectedKey, selected);
+      updateSelection();
+    });
+    document.getElementById("openFc").addEventListener("click", () => {
+      // Open the official Family Club site; use the user's existing Safari bookmark
+      // for the current sign-in URL if the site requires a fresh login transaction.
+      window.location.href = "https://www.familyclub.jp/";
+    });
+    document.getElementById("addArtist").addEventListener("click", () => {
+      const name = prompt("追加するアーティスト名を入力してください");
+      if (!name || !name.trim()) return;
+      const clean = name.trim();
+      if ([...document.querySelectorAll("[data-artist]")].some(b => b.dataset.artist.toLowerCase() === clean.toLowerCase())) {
+        alert("そのアーティストはすでに登録されています。");
+        return;
+      }
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "artist";
+      button.dataset.artist = clean;
+      button.setAttribute("aria-pressed", "false");
+      const nameSpan = document.createElement("span");
+      const titleSpan = document.createElement("span");
+      titleSpan.className = "artist-name";
+      titleSpan.textContent = clean;
+      const noteSpan = document.createElement("span");
+      noteSpan.className = "artist-note";
+      noteSpan.textContent = "ファンクラブ";
+      nameSpan.append(titleSpan, noteSpan);
+      const check = document.createElement("span");
+      check.className = "check";
+      check.setAttribute("aria-hidden", "true");
+      check.textContent = "✓";
+      button.append(nameSpan, check);
+      document.getElementById("artistList").append(button);
+      selected = clean;
+      localStorage.setItem(selectedKey, selected);
+      updateSelection();
+    });
+    updateSelection();
+  </script>
+</body>
+</html>
